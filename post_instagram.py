@@ -61,8 +61,8 @@ AGENDA = [
     ("12:30", "reels"), ("15:00", "reels"), ("18:00", "reels"), ("19:30", "reels"),
     ("21:00", "reels"),
 ]
-# Horários que só passam a valer numa data (8 reels por dia a partir de dezembro).
-HORARIOS_A_PARTIR_DE = {"08:45": date(2026, 12, 1), "19:30": date(2026, 12, 1)}
+# Horários que só passam a valer numa data (8 reels por dia a partir de 30/11).
+HORARIOS_A_PARTIR_DE = {"08:45": date(2026, 11, 30), "19:30": date(2026, 11, 30)}
 JANELA_HORAS = 6  # depois disso um horário perdido é descartado
 # Reels desses horários saem como "Reel de teste": só não seguidores veem, e o
 # Instagram passa para a grade/seguidores sozinho se for bem (SS_PERFORMANCE).
