@@ -188,6 +188,12 @@ class Instagram:
         cover = video.parent / COVER_FILE
         if cover.exists():
             params["cover_url"] = public_url(cover)
+        tags = video.parent / "marcar.txt"  # um @perfil por linha (opcional)
+        if tags.exists():
+            users = [u.strip().lstrip("@") for u in tags.read_text(encoding="utf-8").splitlines() if u.strip()]
+            if users:
+                params["user_tags"] = json.dumps([{"username": u} for u in users])
+                print(f"  marcando: {', '.join(users)}")
         container = None
         if trial:
             try:
@@ -198,7 +204,15 @@ class Instagram:
                 # se a API não aceitar o teste, publica normal para não perder o horário
                 print(f"  Reel de teste recusado, publicando normal:\n{e}")
         if container is None:
-            container = self.create_container(**params)["id"]
+            try:
+                container = self.create_container(**params)["id"]
+            except SystemExit as e:
+                if "user_tags" not in params:
+                    raise
+                # marcação recusada: publica sem marcar para não perder o horário
+                print(f"  marcação recusada, publicando sem marcar:\n{e}")
+                params.pop("user_tags")
+                container = self.create_container(**params)["id"]
         print("  vídeo enviado, aguardando processamento...")
         self.wait_ready(container)
         return self.publish(container)

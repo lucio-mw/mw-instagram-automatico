@@ -233,6 +233,8 @@ class Reels(Source):
         video = folder / self.VIDEO
         if (folder / "capa.jpg").exists():
             shutil.copy2(folder / "capa.jpg", dst / "capa.jpg")
+        if (folder / "marcar.txt").exists():
+            shutil.copy2(folder / "marcar.txt", dst / "marcar.txt")
         # Reel em motion já vem com narração e música: não troca o áudio
         own_audio = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
