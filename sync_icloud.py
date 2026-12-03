@@ -17,6 +17,7 @@ carrossel que ainda está sendo gerado).
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -331,6 +332,11 @@ def main():
             time.sleep(10)
 
     sync_queue()
+    # Desde 03/12 quem dispara nos horários é o servidor Windows (tarefa
+    # "MW Instagram - disparo"). Dois disparadores ao mesmo tempo publicavam
+    # o mesmo post duas vezes; o Mac só leva a fila do iCloud para o repo.
+    if os.environ.get("MW_MAC_DISPARA") != "1":
+        return
     try:
         trigger_if_due()
     except subprocess.CalledProcessError as e:

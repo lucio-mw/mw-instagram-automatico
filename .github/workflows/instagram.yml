@@ -30,6 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Sempre o estado mais novo do repo: uma execução que esperou na fila
+          # (concurrency) precisa ver o que a anterior acabou de publicar.
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
