@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera fila.html: o próximo post em destaque, o que já saiu hoje e a fila
-completa (reels às 7h30, 10h, 12h30, 15h, 18h e 21h, carrosséis às 12h na data do nome).
+completa (até 15/12 oito reels por dia e carrossel às 12h; desde 16/12 10h, 18h30 e 21h).
 
 Uso: python3 gerar_fila_html.py   (rode depois de um git pull)
 """
@@ -16,8 +16,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 POSTS = ROOT / "posts"
 OUT = ROOT / "fila.html"
-REEL_HOURS = ("07:30", "10:00", "12:30", "15:00", "18:00", "21:00")
-CAROUSEL_HOUR = "12:00"
+REEL_HOURS = ("07:30", "08:45", "10:00", "12:30", "15:00", "18:00", "18:30", "19:30", "21:00")
+# mesmo que HORARIOS_A_PARTIR_DE e HORARIOS_ATE em post_instagram.py
+HOURS_FROM = {"08:45": date(2026, 12, 1), "19:30": date(2026, 12, 1), "18:30": date(2026, 12, 16)}
+HOURS_UNTIL = {
+    "07:30": date(2026, 12, 16), "08:45": date(2026, 12, 15), "12:30": date(2026, 12, 15),
+    "15:00": date(2026, 12, 15), "18:00": date(2026, 12, 15), "19:30": date(2026, 12, 15),
+}
+NEW_CAROUSEL_FROM = date(2026, 12, 16)  # carrossel às 18:30 a partir daqui (antes, 12:00)
 TRIAL_HOURS = {"12:30", "15:00"}  # mesmo que TESTE_HORARIOS em post_instagram.py
 WEEKDAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 
@@ -48,20 +54,25 @@ def queued(queue):
 
 def schedule(now):
     """Lista (quando, tipo, pasta) da fila, em ordem."""
-    reels = sorted(queued("reels"), key=lambda p: int(re.match(r"\d+", p.name).group()))
+    reels = sorted((p for p in queued("reels") if (p / "video.mp4").exists()), key=lambda p: int(re.match(r"\d+", p.name).group()))
+    carousel_days = {date(*map(int, p.name[:10].split("-"))) for p in queued("carrosseis")}
     slots = []
     day = now.date()
     while len(slots) < len(reels):
         for hour in REEL_HOURS:
+            if day < HOURS_FROM.get(hour, day) or day > HOURS_UNTIL.get(hour, day):
+                continue
+            if hour == "18:30" and day in carousel_days:  # 18:30 é do carrossel do dia
+                continue
             when = datetime.combine(day, datetime.strptime(hour, "%H:%M").time())
             if when > now:
                 slots.append(when)
         day += timedelta(days=1)
     items = [(when, "Reel", reel) for when, reel in zip(slots, reels)]
-    noon = datetime.strptime(CAROUSEL_HOUR, "%H:%M").time()
     for folder in queued("carrosseis"):
         y, m, d = map(int, folder.name[:10].split("-"))
-        when = datetime.combine(date(y, m, d), noon)
+        hour = "18:30" if date(y, m, d) >= NEW_CAROUSEL_FROM else "12:00"
+        when = datetime.combine(date(y, m, d), datetime.strptime(hour, "%H:%M").time())
         if when <= now:  # atrasado: sai na próxima rodada
             when = now
         items.append((when, "Carrossel", folder))
@@ -162,7 +173,8 @@ def main():
     end = f"até {items[-1][0]:%d/%m}" if items else "vazia"
     lead = (
         f"{len(items)} posts na fila ({reels} Reels e {len(items) - reels} carrosséis), {end}. "
-        f"Reels às 7h30, 10h, 12h30, 15h, 18h e 21h; carrossel às 12h na data do nome. Atualizado em {now:%d/%m às %H:%M}."
+        f"Até 15/12: reels às 7h30, 8h45, 10h, 12h30, 15h, 18h, 19h30 e 21h, carrossel às 12h. "
+        f"Desde 16/12: 10h, 18h30 (carrossel ou reel) e 21h. Atualizado em {now:%d/%m às %H:%M}."
     )
     OUT.write_text(
         '<!doctype html><html lang="pt-br"><head><meta charset="utf-8">'

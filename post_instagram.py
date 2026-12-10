@@ -58,11 +58,22 @@ QUEUES = ("carrosseis", "reels")
 TIMEZONE = ZoneInfo("America/Sao_Paulo")
 AGENDA = [
     ("07:30", "reels"), ("08:45", "reels"), ("10:00", "reels"), ("12:00", "carrosseis"),
-    ("12:30", "reels"), ("15:00", "reels"), ("18:00", "reels"), ("19:30", "reels"),
-    ("21:00", "reels"),
+    ("12:30", "reels"), ("15:00", "reels"), ("18:00", "reels"),
+    # 18:30 (desde 16/12): carrossel datado do dia, se houver; senão, o próximo reel
+    ("18:30", "carrosseis"), ("18:30", "reels"),
+    ("19:30", "reels"), ("21:00", "reels"),
 ]
 # Horários que só passam a valer numa data (8 reels por dia a partir de 30/11).
-HORARIOS_A_PARTIR_DE = {"08:45": date(2026, 11, 30), "19:30": date(2026, 11, 30)}
+HORARIOS_A_PARTIR_DE = {
+    "08:45": date(2026, 11, 30), "19:30": date(2026, 11, 30), "18:30": date(2026, 12, 16),
+}
+# Horários que deixam de valer depois de uma data (menos volume a partir de 16/12:
+# 10:00, 18:30 e 21:00; o 07:30 de 16/12 fica para "À vista, cartão ou boleto").
+HORARIOS_ATE = {
+    "07:30": date(2026, 12, 16), "08:45": date(2026, 12, 15), "12:00": date(2026, 12, 15),
+    "12:30": date(2026, 12, 15), "15:00": date(2026, 12, 15), "18:00": date(2026, 12, 15),
+    "19:30": date(2026, 12, 15),
+}
 JANELA_HORAS = 6  # depois disso um horário perdido é descartado
 # Reels desses horários saem como "Reel de teste": só não seguidores veem, e o
 # Instagram passa para a grade/seguidores sozinho se for bem (SS_PERFORMANCE).
@@ -242,6 +253,13 @@ def due_slot():
     for hhmm, queue in AGENDA:
         if now.date() < HORARIOS_A_PARTIR_DE.get(hhmm, now.date()):
             continue
+        if now.date() > HORARIOS_ATE.get(hhmm, now.date()):
+            continue
+        if hhmm == "18:30" and queue == "carrosseis":
+            # só o carrossel marcado para hoje; atrasado não toma o lugar do reel
+            folder = next_post(POSTS_DIR / queue)
+            if folder is None or post_date(folder) != now.date():
+                continue
         hour, minute = map(int, hhmm.split(":"))
         when = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         slot = when.strftime("%Y-%m-%d %H:%M")
