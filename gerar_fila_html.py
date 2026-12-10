@@ -54,7 +54,17 @@ def queued(queue):
 
 def schedule(now):
     """Lista (quando, tipo, pasta) da fila, em ordem."""
-    reels = sorted((p for p in queued("reels") if (p / "video.mp4").exists()), key=lambda p: int(re.match(r"\d+", p.name).group()))
+    reels = sorted(p for p in queued("reels") if (p / "video.mp4").exists())
+    items = []
+    undated = []
+    for reel in reels:  # nome 2026-12-16-1000-tema: sai no dia e hora do nome (igual ao robô)
+        m = re.match(r"(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)-", reel.name)
+        if m:
+            when = datetime(*map(int, m.groups()))
+            items.append((max(when, now), "Reel", reel))
+        else:
+            undated.append(reel)
+    reels = undated
     carousel_days = {date(*map(int, p.name[:10].split("-"))) for p in queued("carrosseis")}
     slots = []
     day = now.date()
@@ -68,7 +78,7 @@ def schedule(now):
             if when > now:
                 slots.append(when)
         day += timedelta(days=1)
-    items = [(when, "Reel", reel) for when, reel in zip(slots, reels)]
+    items += [(when, "Reel", reel) for when, reel in zip(slots, reels)]
     for folder in queued("carrosseis"):
         y, m, d = map(int, folder.name[:10].split("-"))
         hour = "18:30" if date(y, m, d) >= NEW_CAROUSEL_FROM else "12:00"
