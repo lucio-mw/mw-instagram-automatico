@@ -120,13 +120,15 @@ def post_date(folder):
 def next_post(queue_dir):
     """Próximo post da fila. Posts com data no nome não saem antes dessa data, e o
     post marcado para hoje tem prioridade sobre atrasados (ex.: "Natal Luz começa
-    hoje" sai no dia certo mesmo que um dia anterior tenha falhado)."""
+    hoje" sai no dia certo mesmo que um dia anterior tenha falhado). Pastas com
+    guardado.txt ficam paradas: apague o arquivo para devolvê-las à fila."""
     if not queue_dir.exists():
         return None
     today = datetime.now(TIMEZONE).date()
     folders = [
         p for p in queue_dir.iterdir()
         if p.is_dir() and p.name != "publicados" and (post_date(p) or today) <= today
+        and not (p / "guardado.txt").exists()  # guardado = fora da fila até o Lucio liberar
     ]
     if not folders:
         return None

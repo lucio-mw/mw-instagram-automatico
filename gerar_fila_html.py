@@ -49,7 +49,7 @@ def caption(folder):
 
 def queued(queue):
     folder = POSTS / queue
-    return [p for p in folder.iterdir() if p.is_dir() and p.name != "publicados"] if folder.exists() else []
+    return [p for p in folder.iterdir() if p.is_dir() and p.name != "publicados" and not (p / "guardado.txt").exists()] if folder.exists() else []
 
 
 def schedule(now):
