@@ -73,7 +73,12 @@ HORARIOS_ATE = {
     "07:30": date(2026, 12, 16), "08:45": date(2026, 12, 15), "12:00": date(2026, 12, 15),
     "12:30": date(2026, 12, 15), "15:00": date(2026, 12, 15), "18:00": date(2026, 12, 15),
     "19:30": date(2026, 12, 15),
+    # plano 23/12–05/01: 1 post por dia, só às 18:30
+    "10:00": date(2026, 12, 22), "21:00": date(2026, 12, 22),
 }
+# A partir desta data o reel das 18:30 também só sai se tiver a data de hoje no nome:
+# dia sem post marcado fica vazio (nada de reel atrasado ou cópia velha no lugar).
+SO_DO_DIA_A_PARTIR_DE = date(2026, 12, 23)
 JANELA_HORAS = 6  # depois disso um horário perdido é descartado
 # Reels desses horários saem como "Reel de teste": só não seguidores veem, e o
 # Instagram passa para a grade/seguidores sozinho se for bem (SS_PERFORMANCE).
@@ -257,8 +262,8 @@ def due_slot():
             continue
         if now.date() > HORARIOS_ATE.get(hhmm, now.date()):
             continue
-        if hhmm == "18:30" and queue == "carrosseis":
-            # só o carrossel marcado para hoje; atrasado não toma o lugar do reel
+        if hhmm == "18:30" and (queue == "carrosseis" or now.date() >= SO_DO_DIA_A_PARTIR_DE):
+            # só o post marcado para hoje; atrasado não toma o lugar do reel
             folder = next_post(POSTS_DIR / queue)
             if folder is None or post_date(folder) != now.date():
                 continue

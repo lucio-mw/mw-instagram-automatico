@@ -22,6 +22,7 @@ HOURS_FROM = {"08:45": date(2026, 12, 1), "19:30": date(2026, 12, 1), "18:30": d
 HOURS_UNTIL = {
     "07:30": date(2026, 12, 16), "08:45": date(2026, 12, 15), "12:30": date(2026, 12, 15),
     "15:00": date(2026, 12, 15), "18:00": date(2026, 12, 15), "19:30": date(2026, 12, 15),
+    "10:00": date(2026, 12, 22), "21:00": date(2026, 12, 22),  # só 18:30 a partir de 23/12
 }
 NEW_CAROUSEL_FROM = date(2026, 12, 16)  # carrossel às 18:30 a partir daqui (antes, 12:00)
 TRIAL_HOURS = {"12:30", "15:00"}  # mesmo que TESTE_HORARIOS em post_instagram.py
